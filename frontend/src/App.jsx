@@ -149,6 +149,9 @@ export default function App() {
 
   const [online, setOnline] = useState(null);
   const [overview, setOverview] = useState(null);
+  const [liveStatus, setLiveStatus] = useState(null);
+  const [liveMetrics, setLiveMetrics] = useState(null);
+  const [calStatus, setCalStatus] = useState(null);
   const [rec, setRec] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -163,6 +166,27 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) setOverview(d);
+      })
+      .catch(() => {});
+
+    fetch(`${API_BASE}/live/status`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setLiveStatus(d);
+      })
+      .catch(() => {});
+
+    fetch(`${API_BASE}/live/metrics`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setLiveMetrics(d);
+      })
+      .catch(() => {});
+
+    fetch(`${API_BASE}/calibration/status`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setCalStatus(d);
       })
       .catch(() => {});
   }, []);
@@ -223,6 +247,38 @@ export default function App() {
   const calibratedRow = comparisonRows.find((r) => r.policy === "lgbm_calibrated");
   const walletRow = comparisonRows.find((r) => r.policy.startsWith("baseline_a_wallet"));
   const horizonMeta = HORIZONS.find((h) => h.blocks === horizon);
+
+  const aciLiveState = useMemo(() => {
+    const states = calStatus?.live_states || [];
+    return (
+      states.find(
+        (s) =>
+          s.threshold_percentile === (overview?.primary_threshold_percentile || 10) &&
+          s.horizon === horizon &&
+          Math.abs(s.nominal_probability - probability) < 1e-6
+      ) || null
+    );
+  }, [calStatus, overview, horizon, probability]);
+
+  const aciWalkforwardRow = useMemo(() => {
+    const pctKey = String(overview?.primary_threshold_percentile || 10);
+    const rows = calStatus?.walkforward_benchmark?.by_percentile?.[pctKey]?.metrics || [];
+    return (
+      rows.find(
+        (m) =>
+          m.policy === "lgbm_adaptive_conformal" &&
+          m.horizon === horizon &&
+          Math.abs(m.probability - probability) < 1e-6
+      ) || null
+    );
+  }, [calStatus, overview, horizon, probability]);
+
+  const sourceBadge =
+    rec?.inference_source === "live_rpc"
+      ? { label: "Live RPC", cls: "source-live" }
+      : rec?.inference_source === "explicit_features"
+      ? { label: "Custom Input", cls: "source-hist" }
+      : { label: "Historical Benchmark", cls: "source-hist" };
 
   return (
     <div className="page">
@@ -337,7 +393,10 @@ export default function App() {
               <>
                 <div className={`hero-readout ${loading ? "dim" : ""}`}>
                   <div className="hero-eyebrow">
-                    <span>Recommended Priority Fee (Tip)</span>
+                    <span className="eyebrow-left">
+                      <span>Recommended Priority Fee (Tip)</span>
+                      <span className={`source-tag ${sourceBadge.cls}`}>{sourceBadge.label}</span>
+                    </span>
                     {rec.reference_block_number && (
                       <span className="muted mono">Ref block #{rec.reference_block_number.toLocaleString()}</span>
                     )}
@@ -396,6 +455,156 @@ export default function App() {
                 </div>
               </>
             )}
+          </div>
+        </section>
+
+        <section className="section-block" aria-label="Live network and adaptive calibration status">
+          <div className="section-head">
+            <div>
+              <h2>Live Network &amp; Adaptive Calibration</h2>
+              <p className="muted">
+                Real-time Ethereum RPC ingestion state and online conformal adaptation diagnostics.
+              </p>
+            </div>
+          </div>
+          <div className="charts-grid">
+            <div className="panel ops-panel">
+              <div className="panel-head">
+                <div>
+                  <h3>Live Network Status</h3>
+                  <p className="muted">
+                    Mode: <strong className="mono">{liveStatus?.active_inference_source || "historical"}</strong>
+                  </p>
+                </div>
+                <span
+                  className={`source-tag ${
+                    liveStatus?.rpc_connected && !liveStatus?.stale ? "source-live" : "source-hist"
+                  }`}
+                >
+                  {liveStatus?.rpc_connected && !liveStatus?.stale
+                    ? "RPC Connected"
+                    : liveStatus?.enabled
+                    ? "RPC Unavailable / Stale"
+                    : "Historical Snapshot"}
+                </span>
+              </div>
+              <dl className="kv-grid">
+                <div>
+                  <dt>Latest Live Block</dt>
+                  <dd className="mono">
+                    {liveStatus?.latest_block != null ? `#${liveStatus.latest_block.toLocaleString()}` : "Not connected"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Feature Buffer</dt>
+                  <dd className="mono">
+                    {liveStatus
+                      ? `${liveStatus.buffer_size} / ${liveStatus.min_ready_blocks} (${
+                          liveStatus.buffer_ready ? "ready" : "warming"
+                        })`
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Live Base Fee</dt>
+                  <dd className="mono">
+                    {liveMetrics?.current_base_fee_gwei != null ? formatGwei(liveMetrics.current_base_fee_gwei) : "Unavailable"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Live Utilization</dt>
+                  <dd className="mono">
+                    {liveMetrics?.block_fullness != null ? `${(liveMetrics.block_fullness * 100).toFixed(1)}%` : "Unavailable"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Data Freshness</dt>
+                  <dd className="mono">
+                    {liveStatus?.data_freshness_seconds != null ? `${liveStatus.data_freshness_seconds}s ago` : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Last Collected</dt>
+                  <dd className="mono">
+                    {liveStatus?.last_collected_at ? liveStatus.last_collected_at.slice(11, 19) + " UTC" : "—"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="panel ops-panel">
+              <div className="panel-head">
+                <div>
+                  <h3>Adaptive Calibration ({horizon}b · {Math.round(probability * 100)}%)</h3>
+                  <p className="muted">
+                    {aciLiveState && aciLiveState.matured_observations > 0
+                      ? "Online delayed-outcome feedback active"
+                      : "Showing historical walk-forward benchmark (0 live matured outcomes)"}
+                  </p>
+                </div>
+                <span className={`source-tag ${calStatus?.adaptive_enabled ? "source-live" : "source-hist"}`}>
+                  {calStatus?.adaptive_enabled ? "ACI Enabled" : "Static Active"}
+                </span>
+              </div>
+              <dl className="kv-grid">
+                <div>
+                  <dt>Requested Coverage</dt>
+                  <dd className="mono">{(probability * 100).toFixed(0)}%</dd>
+                </div>
+                <div>
+                  <dt>Recent Empirical Cov.</dt>
+                  <dd className="mono">
+                    {aciLiveState?.rolling_empirical_coverage != null
+                      ? `${(aciLiveState.rolling_empirical_coverage * 100).toFixed(2)}%`
+                      : aciWalkforwardRow?.coverage != null
+                      ? `${(aciWalkforwardRow.coverage * 100).toFixed(2)}% (WF)`
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Static Correction</dt>
+                  <dd className="mono">
+                    {aciLiveState
+                      ? aciLiveState.initial_static_correction.toFixed(4)
+                      : aciWalkforwardRow?.initial_static_correction != null
+                      ? aciWalkforwardRow.initial_static_correction.toFixed(4)
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Adaptive Correction</dt>
+                  <dd className="mono">
+                    {aciLiveState
+                      ? aciLiveState.current_adaptive_correction.toFixed(4)
+                      : aciWalkforwardRow?.final_adaptive_correction != null
+                      ? aciWalkforwardRow.final_adaptive_correction.toFixed(4)
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Matured Outcomes</dt>
+                  <dd className="mono">
+                    {aciLiveState && aciLiveState.matured_observations > 0
+                      ? aciLiveState.matured_observations.toLocaleString()
+                      : aciWalkforwardRow?.matured_updates != null
+                      ? `${aciWalkforwardRow.matured_updates.toLocaleString()} (WF)`
+                      : "0"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Miscoverage Status</dt>
+                  <dd className="mono">
+                    {aciLiveState?.deterioration_alert
+                      ? "Alert: Drift"
+                      : aciLiveState?.rolling_miscoverage != null
+                      ? `${(aciLiveState.rolling_miscoverage * 100).toFixed(2)}%`
+                      : aciWalkforwardRow?.coverage != null
+                      ? `${((1 - aciWalkforwardRow.coverage) * 100).toFixed(2)}% (WF)`
+                      : "—"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </section>
 
