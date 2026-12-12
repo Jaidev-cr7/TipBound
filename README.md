@@ -23,7 +23,6 @@ The project is strictly read-only analytics: it never handles wallets, private k
 - [15. Installation and Reproduction](#15-installation-and-reproduction)
 - [16. Engineering Considerations](#16-engineering-considerations)
 - [17. Limitations and Future Work](#17-limitations-and-future-work)
-- [18. Technical Interview Guide](#18-technical-interview-guide)
 
 ---
 
@@ -526,24 +525,3 @@ Optional stablecoin gas-usage extraction (dry run first):
 | **Ethereum** | `ETH`, `USDT` (ERC-20), `USDC` (ERC-20) | EIP-1559 (`Gwei` base fee + priority fee) | **Implemented** |
 | **Bitcoin** | `BTC` | Weight-based fee rate (`sat/vB`) | Planned (`HTTP 501`) |
 | **Tron** | `TRX`, `USDT` (TRC-20) | Bandwidth & energy resource model (`sun`) | Planned (`HTTP 501`) |
-
----
-
-## 18. Technical Interview Guide
-
-- **Why quantile regression instead of mean/MSE regression?**
-  Priority-fee distributions are heavily right-skewed with extreme MEV outliers. MSE predicts the conditional mean, which gives no control over inclusion probability and is pulled upward by outliers. Quantile regression directly estimates the $p$-th conditional quantile aligned with a target inclusion SLA.
-- **Why LightGBM instead of a neural network?**
-  Tabular rolling-window block statistics with missing values (`NaN` on empty blocks) are well-suited to histogram-based GBDTs. LightGBM trains deterministically on 787K rows in seconds on CPU, handles `NaN` natively, and provides fast, inspectable inference without GPU overhead.
-- **Why add split-conformal calibration on top of quantile regression?**
-  Finite-sample quantile models routinely over- or under-cover under regime shift. Computing signed residuals $y_i - \hat{q}(x_i)$ on an independent chronological calibration split adjusts the prediction threshold to match the nominal probability (`97.28% → 95.00%` on `k=3, p=0.95` while cutting mean tip from `0.0040` to `0.0027 Gwei`).
-- **Why not predict Ethereum base fees with ML?**
-  The next block's base fee is governed by the deterministic EIP-1559 protocol formula. Implementing it in exact integer Wei arithmetic achieves 100% accuracy (`1,312,759 / 1,312,759` exact matches) with zero model variance.
-- **How did you prevent data leakage?**
-  Four layers: (1) contiguous block reindexing with strictly trailing causal features, (2) chronological `60/10/15/15` splits with 64-block purge gaps (`> max horizon` and `> max rolling window`), (3) automated future-perturbation unit tests, and (4) prefix-truncation replay verification (`5/5` matched).
-- **What does empirical coverage mean here?**
-  The proportion of unseen test-split submission points where the recommended tip was $\ge \text{target}(t, k)$, i.e., high enough to clear the historical `p10` (or `p25`) positive-tip proxy in at least one of the next $k$ confirmed blocks.
-- **Why is the label only a proxy?**
-  Confirmed blocks omit rejected/pending mempool transactions, private MEV bundles, and builder inclusion rules; a transaction paying the `p10` confirmed tip is not guaranteed to be included by every builder.
-- **How would you extend this to Bitcoin?**
-  Implement a separate `BitcoinFeeEstimator` behind `src/chainfee/chains.py` using `sat/vB` fee rates instead of EIP-1559 base+tip fees, extract per-block virtual-size utilization and fee-rate percentiles from Bitcoin blocks/transactions, replace the deterministic EIP-1559 step (Bitcoin has no base fee), and train independent `sat/vB` quantile + conformal models across Bitcoin block horizons.
