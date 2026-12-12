@@ -40,6 +40,14 @@ class RecommendRequest(BaseModel):
     desired_probability: Literal[0.5, 0.9, 0.95] = Field(default=0.95)
     recent_network_features: RecentNetworkFeatures | None = None
     gas_used_override: int | None = Field(default=None, ge=21000)
+    inference_mode: Literal["live", "historical", "explicit"] | None = Field(
+        default=None,
+        description="Optional override for configured INFERENCE_MODE (live | historical | explicit).",
+    )
+    use_adaptive_calibration: bool | None = Field(
+        default=None,
+        description="Optional override for ENABLE_ADAPTIVE_CALIBRATION.",
+    )
 
 
 class CalibrationInfo(BaseModel):
@@ -47,6 +55,9 @@ class CalibrationInfo(BaseModel):
     nominal_probability: float
     calibration_samples: int
     conformal_correction_log_wei: float
+    static_conformal_correction_log_wei: float | None = None
+    adaptive_correction_log_wei: float | None = None
+    adaptive_matured_observations: int | None = None
     empirical_test_coverage: float | None = None
 
 
@@ -68,6 +79,8 @@ class RecommendResponse(BaseModel):
     calibration: CalibrationInfo
     model_version: str
     reference_block_number: int | None
+    inference_source: str = "historical_snapshot"
+    data_freshness_seconds: float | None = None
     limitations: str
 
 
@@ -77,3 +90,6 @@ class HealthResponse(BaseModel):
     model_version: str | None
     active_chains: list[str]
     planned_chains: list[str]
+    inference_mode: str = "historical"
+    live_enabled: bool = False
+    adaptive_calibration_enabled: bool = False
