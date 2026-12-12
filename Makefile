@@ -1,7 +1,7 @@
 PYTHON := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: setup check-gcp inspect-schema dry-run extract validate-data train evaluate serve frontend test
+.PHONY: setup check-gcp inspect-schema dry-run extract validate-data train evaluate evaluate-aci serve frontend test
 
 setup:
 	python3 -m venv .venv
@@ -30,6 +30,9 @@ train:
 
 evaluate:
 	$(PYTHON) scripts/evaluate_models.py
+
+evaluate-aci:
+	$(PYTHON) scripts/evaluate_adaptive_calibration.py
 
 serve:
 	$(PYTHON) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
