@@ -1,0 +1,30 @@
+# Secrets
+.env
+*.json.key
+*credentials*.json
+service-account*.json
+
+# Data and model artifacts (large, reproducible from code)
+data/raw/
+data/processed/
+data/*/*.tmp
+artifacts/
+# Keep the extraction manifest under version control
+!data/manifests/
+data/manifests/*.tmp
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
