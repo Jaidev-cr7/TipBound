@@ -7,7 +7,11 @@ service-account*.json
 # Data and model artifacts (large, reproducible from code)
 data/raw/
 data/processed/
+data/live/
 data/*/*.tmp
+*.db
+*.db-wal
+*.db-shm
 artifacts/
 # Keep the extraction manifest under version control
 !data/manifests/

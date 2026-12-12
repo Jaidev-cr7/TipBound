@@ -54,3 +54,25 @@ baselines:
 evaluation:
   high_congestion_quantile: 0.95
   reference_gas_used: 21000
+
+live:
+  inference_mode: historical      # historical | live | explicit
+  enable_live_inference: false
+  feature_version: "v1_89f"
+  block_buffer_size: 256          # >= 51 required for rolling 50-block windows; 256 reproduces ewm20 < 1e-3
+  min_ready_blocks: 51
+  stale_after_seconds: 90         # ~7.5 missed Ethereum slots -> mark live data stale
+  rpc_timeout_seconds: 15
+  receipt_batch_size: 25
+  max_concurrency: 4
+  poll_interval_seconds: 6
+
+adaptive_calibration:
+  enable: false
+  step_size: 0.05                 # eta in delta_{t+1} = delta_t + eta * (miscoverage - alpha)
+  rolling_window: 200             # window for rolling coverage / deterioration monitoring
+  deterioration_threshold: 0.08   # alert when rolling coverage trails nominal by > 8 percentage points
+  # Optional numerical safety bounds (null = unbounded pure ACI; documented if set)
+  min_correction: -6.0
+  max_correction: 6.0
+
