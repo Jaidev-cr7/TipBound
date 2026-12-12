@@ -518,6 +518,15 @@ Optional stablecoin gas-usage extraction (dry run first):
 3. **Non-stationarity**: Ethereum fee regimes shift over time, violating conformal exchangeability assumptions during abrupt spikes; ongoing re-calibration or adaptive conformal inference (ACI) would be needed for production deployment.
 4. **Static snapshot inference**: The local FastAPI service scores against the latest extracted Parquet block (or caller-supplied `recent_network_features`) rather than streaming live JSON-RPC blocks.
 
+### Live Inference & Adaptive Conformal Calibration (Extensions)
+
+TipBound also includes optional **live Ethereum JSON-RPC ingestion** and **online Adaptive Conformal Inference (ACI)** without modifying the historical Parquet pipeline or frozen LightGBM models:
+
+- **Live RPC Ingestion** ([docs/LIVE_INFERENCE.md](docs/LIVE_INFERENCE.md)): Async HTTP/WebSocket collector (`eth_subscribe("newHeads")`, `eth_getBlockByNumber`, `eth_getBlockReceipts` with batched `eth_getTransactionReceipt` fallback) persisted to local SQLite (`data/live/live_blocks.db`) with exact 89-feature parity, staleness protection (`HTTP 503`), and an experimental `newPendingTransactions` observer (`src/chainfee/live/mempool.py`).
+- **Adaptive Conformal Calibration** ([docs/ADAPTIVE_CALIBRATION.md](docs/ADAPTIVE_CALIBRATION.md)): One-sided online update $\delta_{\text{next}} = \delta_{\text{current}} + \eta(\text{miscoverage} - \alpha)$ with a transactional SQLite delayed-outcome queue (`data/live/aci_state.db`) that matures labels strictly at block $t + k$.
+- **Walk-Forward ACI Benchmark** ([docs/ADAPTIVE_CALIBRATION_EVALUATION.md](docs/ADAPTIVE_CALIBRATION_EVALUATION.md)): On the 196,887-block held-out test split (`p10`, `k=3`, `p=0.95`, $\eta=0.05$), delayed-outcome ACI achieved **95.01%** coverage (`+0.01%` gap), lowered pinball loss (`0.27539 → 0.26990`) and mean tip (`0.0027 → 0.0026 Gwei`), and raised worst 1,000-block rolling coverage from `83.60%` to `89.70%`. On `k=1, p=0.90`, ACI eliminated static drift (`88.32% → 90.00%`).
+- **Additional API Endpoints**: `GET /live/status`, `GET /live/metrics`, `GET /calibration/status`, plus optional `inference_mode` (`live` | `historical` | `explicit`) and `use_adaptive_calibration` fields on `POST /recommend`.
+
 ### Implemented vs. Planned Multi-Chain Support
 
 | Chain | Assets | Fee Mechanism | Status |

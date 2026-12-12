@@ -90,3 +90,7 @@ Strict truncation check (recomputing features from prefix `raw[:t+1]` only): **5
 - `artifacts/ethereum/plots/predicted_vs_actual.png`
 - `artifacts/ethereum/plots/fee_distribution.png`
 - `artifacts/ethereum/plots/congestion_over_time.png`
+
+## Related Reports
+
+- For prequential walk-forward evaluation of **Adaptive Conformal Calibration (ACI)** on this same held-out test split (without retraining), see [docs/ADAPTIVE_CALIBRATION_EVALUATION.md](docs/ADAPTIVE_CALIBRATION_EVALUATION.md).
