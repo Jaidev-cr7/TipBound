@@ -1,0 +1,408 @@
+{
+  "dataset_id": "bigquery-public-data.goog_blockchain_ethereum_mainnet_us",
+  "source_tables": [
+    "bigquery-public-data.goog_blockchain_ethereum_mainnet_us.blocks",
+    "bigquery-public-data.goog_blockchain_ethereum_mainnet_us.receipts"
+  ],
+  "bigquery_location": "US",
+  "billing_project": "<redacted: see GCP_PROJECT_ID>",
+  "schema_version": "1.0.0",
+  "latest_indexed_block": 26612073,
+  "latest_indexed_timestamp": "2026-12-12T05:31:23+00:00",
+  "extraction_start_ts": "2026-06-12T04:00:00+00:00",
+  "extraction_end_ts": "2026-12-12T04:00:00+00:00",
+  "interval": "half-open [start, end), UTC",
+  "safety_cutoff_minutes": 60,
+  "extracted_at": "2026-12-12T05:31:46.061143+00:00",
+  "sql_files": [
+    "sql/ethereum/extract_block_features.sql"
+  ],
+  "rendered_sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+  "resolved_columns": {
+    "blocks": {
+      "number": {
+        "name": "block_number",
+        "field_type": "INTEGER"
+      },
+      "timestamp": {
+        "name": "block_timestamp",
+        "field_type": "TIMESTAMP"
+      },
+      "base_fee": {
+        "name": "base_fee_per_gas",
+        "field_type": "INTEGER"
+      },
+      "gas_used": {
+        "name": "gas_used",
+        "field_type": "INTEGER"
+      },
+      "gas_limit": {
+        "name": "gas_limit",
+        "field_type": "INTEGER"
+      },
+      "tx_count": {
+        "name": "transaction_count",
+        "field_type": "INTEGER"
+      },
+      "hash": {
+        "name": "block_hash",
+        "field_type": "STRING"
+      }
+    },
+    "receipts": {
+      "number": {
+        "name": "block_number",
+        "field_type": "INTEGER"
+      },
+      "timestamp": {
+        "name": "block_timestamp",
+        "field_type": "TIMESTAMP"
+      },
+      "tx_hash": {
+        "name": "transaction_hash",
+        "field_type": "STRING"
+      },
+      "effective_gas_price": {
+        "name": "effective_gas_price",
+        "field_type": "INTEGER"
+      },
+      "gas_used": {
+        "name": "gas_used",
+        "field_type": "INTEGER"
+      },
+      "to_address": {
+        "name": "to_address",
+        "field_type": "STRING"
+      },
+      "block_hash": {
+        "name": "block_hash",
+        "field_type": "STRING"
+      }
+    },
+    "transactions": {
+      "number": {
+        "name": "block_number",
+        "field_type": "INTEGER"
+      },
+      "timestamp": {
+        "name": "block_timestamp",
+        "field_type": "TIMESTAMP"
+      },
+      "tx_hash": {
+        "name": "transaction_hash",
+        "field_type": "STRING"
+      },
+      "to_address": {
+        "name": "to_address",
+        "field_type": "STRING"
+      },
+      "input": {
+        "name": "input",
+        "field_type": "STRING"
+      },
+      "value": {
+        "name": "value",
+        "field_type": "BIGNUMERIC"
+      }
+    },
+    "token_transfers": {
+      "number": {
+        "name": "block_number",
+        "field_type": "INTEGER"
+      },
+      "timestamp": {
+        "name": "block_timestamp",
+        "field_type": "TIMESTAMP"
+      },
+      "tx_hash": {
+        "name": "transaction_hash",
+        "field_type": "STRING"
+      },
+      "token_address": {
+        "name": "address",
+        "field_type": "STRING"
+      },
+      "from": {
+        "name": "from_address",
+        "field_type": "STRING"
+      },
+      "to": {
+        "name": "to_address",
+        "field_type": "STRING"
+      },
+      "value": {
+        "name": "quantity",
+        "field_type": "STRING"
+      },
+      "event_type": {
+        "name": "event_type",
+        "field_type": "STRING"
+      }
+    }
+  },
+  "chunks": [
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_06.parquet",
+      "start_ts": "2026-06-12T04:00:00+00:00",
+      "end_ts": "2026-07-01T00:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 135082,
+      "size_bytes": 9558526,
+      "sha256": "1eca09a758817b473f548dbfa17ba6fb969d7d22caf6ecdfec522412f3de9005",
+      "query": {
+        "label": "ethereum_blocks_2026_06.parquet",
+        "job_id": "378a3bd7-dc9d-43e0-971d-e5ccb40d2a9d",
+        "dry_run_bytes": 2200035440,
+        "bytes_processed": 1037176800,
+        "bytes_billed": 1038090240,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 22.13
+      }
+    },
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_07.parquet",
+      "start_ts": "2026-07-01T00:00:00+00:00",
+      "end_ts": "2026-08-01T00:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 222354,
+      "size_bytes": 14200747,
+      "sha256": "fcbda824b78eeeff455f22cf3f143c950b96a93b2411af6ddf65694ebf514a66",
+      "query": {
+        "label": "ethereum_blocks_2026_07.parquet",
+        "job_id": "82d96ae9-5dd0-422f-86d6-9d38a3035770",
+        "dry_run_bytes": 2919080408,
+        "bytes_processed": 1761890544,
+        "bytes_billed": 1762656256,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 29.64
+      }
+    },
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_08.parquet",
+      "start_ts": "2026-08-01T00:00:00+00:00",
+      "end_ts": "2026-09-01T00:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 222412,
+      "size_bytes": 14221880,
+      "sha256": "bca2ba66f8a4740e03b8b2ba8c87dbd6d909d3b29a3221d449455d840be2c4b7",
+      "query": {
+        "label": "ethereum_blocks_2026_08.parquet",
+        "job_id": "1209cafc-05ae-4940-ba01-d5cd83f06997",
+        "dry_run_bytes": 2869454720,
+        "bytes_processed": 1712316552,
+        "bytes_billed": 1712324608,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 29.05
+      }
+    },
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_09.parquet",
+      "start_ts": "2026-09-01T00:00:00+00:00",
+      "end_ts": "2026-10-01T00:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 215033,
+      "size_bytes": 14059248,
+      "sha256": "c83f79686ee8c29116afe7fee4205705f18d04f2326801d6d1f28aa1de014731",
+      "query": {
+        "label": "ethereum_blocks_2026_09.parquet",
+        "job_id": "f8e092bf-4017-4ade-aa76-46edb1094636",
+        "dry_run_bytes": 2549870576,
+        "bytes_processed": 1392771936,
+        "bytes_billed": 1393557504,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 28.27
+      }
+    },
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_10.parquet",
+      "start_ts": "2026-10-01T00:00:00+00:00",
+      "end_ts": "2026-11-01T00:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 222451,
+      "size_bytes": 14228653,
+      "sha256": "512b4e38a41101a164931b5197c79cbbd4f21e0d10d9438ed639ae41b58dea84",
+      "query": {
+        "label": "ethereum_blocks_2026_10.parquet",
+        "job_id": "f1b1ed41-a2b7-499e-a0d3-ef1e1f473020",
+        "dry_run_bytes": 2512937936,
+        "bytes_processed": 1355839296,
+        "bytes_billed": 1356857344,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 27.8
+      }
+    },
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_11.parquet",
+      "start_ts": "2026-11-01T00:00:00+00:00",
+      "end_ts": "2026-12-01T00:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 215353,
+      "size_bytes": 13196610,
+      "sha256": "703a1773644d369274392042d4f7903552626a513545a486ffad8343f58eb3a2",
+      "query": {
+        "label": "ethereum_blocks_2026_11.parquet",
+        "job_id": "141e8165-258b-40eb-a23c-0073045b614b",
+        "dry_run_bytes": 2579712560,
+        "bytes_processed": 1422613920,
+        "bytes_billed": 1422917632,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 27.04
+      }
+    },
+    {
+      "file": "data/raw/ethereum/ethereum_blocks_2026_12.parquet",
+      "start_ts": "2026-12-01T00:00:00+00:00",
+      "end_ts": "2026-12-12T04:00:00+00:00",
+      "sql_sha256": "dc31dd6b534d442dc4143636cff668182cc8dcb86375d4c300e4948cab188657",
+      "schema_version": "1.0.0",
+      "status": "complete",
+      "reused": false,
+      "rows": 80075,
+      "size_bytes": 5451903,
+      "sha256": "732438409c44ad567b5665c01e1812a9752ef854fa0f51f82eabdd8cf062efd5",
+      "query": {
+        "label": "ethereum_blocks_2026_12.parquet",
+        "job_id": "b9fbd890-824c-4295-b6ef-e4f0117069d7",
+        "dry_run_bytes": 1736330888,
+        "bytes_processed": 568569336,
+        "bytes_billed": 569376768,
+        "cache_hit": false,
+        "location": "US",
+        "sql_file": "sql/ethereum/extract_block_features.sql",
+        "seconds": 14.4
+      }
+    }
+  ],
+  "status": "complete",
+  "records": 1312760,
+  "block_number_min": 25298857,
+  "block_number_max": 26611616,
+  "processed_file": {
+    "file": "data/processed/ethereum_block_features.parquet",
+    "size_bytes": 73797269,
+    "sha256": "3e083bb19d6aff6a4c738208010e1dad1becdff5536a90e7432d3a7fd55289a8",
+    "rows": 1312760
+  },
+  "queries": [
+    {
+      "label": "latest_block_120d",
+      "job_id": "8ce4eda8-548d-45ae-8b39-12c88c70d4e7",
+      "dry_run_bytes": 425792880,
+      "bytes_processed": 13792880,
+      "bytes_billed": 14680064,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/inspect_schema.sql",
+      "seconds": 4.63
+    },
+    {
+      "label": "ethereum_blocks_2026_06.parquet",
+      "job_id": "378a3bd7-dc9d-43e0-971d-e5ccb40d2a9d",
+      "dry_run_bytes": 2200035440,
+      "bytes_processed": 1037176800,
+      "bytes_billed": 1038090240,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 22.13
+    },
+    {
+      "label": "ethereum_blocks_2026_07.parquet",
+      "job_id": "82d96ae9-5dd0-422f-86d6-9d38a3035770",
+      "dry_run_bytes": 2919080408,
+      "bytes_processed": 1761890544,
+      "bytes_billed": 1762656256,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 29.64
+    },
+    {
+      "label": "ethereum_blocks_2026_08.parquet",
+      "job_id": "1209cafc-05ae-4940-ba01-d5cd83f06997",
+      "dry_run_bytes": 2869454720,
+      "bytes_processed": 1712316552,
+      "bytes_billed": 1712324608,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 29.05
+    },
+    {
+      "label": "ethereum_blocks_2026_09.parquet",
+      "job_id": "f8e092bf-4017-4ade-aa76-46edb1094636",
+      "dry_run_bytes": 2549870576,
+      "bytes_processed": 1392771936,
+      "bytes_billed": 1393557504,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 28.27
+    },
+    {
+      "label": "ethereum_blocks_2026_10.parquet",
+      "job_id": "f1b1ed41-a2b7-499e-a0d3-ef1e1f473020",
+      "dry_run_bytes": 2512937936,
+      "bytes_processed": 1355839296,
+      "bytes_billed": 1356857344,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 27.8
+    },
+    {
+      "label": "ethereum_blocks_2026_11.parquet",
+      "job_id": "141e8165-258b-40eb-a23c-0073045b614b",
+      "dry_run_bytes": 2579712560,
+      "bytes_processed": 1422613920,
+      "bytes_billed": 1422917632,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 27.04
+    },
+    {
+      "label": "ethereum_blocks_2026_12.parquet",
+      "job_id": "b9fbd890-824c-4295-b6ef-e4f0117069d7",
+      "dry_run_bytes": 1736330888,
+      "bytes_processed": 568569336,
+      "bytes_billed": 569376768,
+      "cache_hit": false,
+      "location": "US",
+      "sql_file": "sql/ethereum/extract_block_features.sql",
+      "seconds": 14.4
+    }
+  ],
+  "session_bytes_billed": 9270460416,
+  "session_bytes_processed": 9264971264
+}

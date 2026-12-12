@@ -1,0 +1,39 @@
+{
+  "dataset_id": "bigquery-public-data.goog_blockchain_ethereum_mainnet_us",
+  "start_ts": "2026-12-05T04:00:00+00:00",
+  "end_ts": "2026-12-12T04:00:00+00:00",
+  "query": {
+    "label": "extract_token_transfers",
+    "job_id": "36e59357-0c24-4f48-9f9d-b32fc4a31185",
+    "dry_run_bytes": 19836975078,
+    "bytes_processed": 19836975078,
+    "bytes_billed": 19838009344,
+    "cache_hit": false,
+    "location": "US",
+    "sql_file": "sql/ethereum/extract_token_transfers.sql",
+    "seconds": 7.4
+  },
+  "assets": {
+    "ETH": {
+      "p50_gas_used": 21000,
+      "p90_gas_used": 21000,
+      "mean_gas_used": 21104.848120000563,
+      "sample_tx_count": 4766079,
+      "source": "measured_bigquery_7d"
+    },
+    "USDT": {
+      "p50_gas_used": 46109,
+      "p90_gas_used": 63209,
+      "mean_gas_used": 49861.565590647,
+      "sample_tx_count": 2365104,
+      "source": "measured_bigquery_7d"
+    },
+    "USDC": {
+      "p50_gas_used": 45160,
+      "p90_gas_used": 62260,
+      "mean_gas_used": 49530.07887946001,
+      "sample_tx_count": 1173863,
+      "source": "measured_bigquery_7d"
+    }
+  }
+}
